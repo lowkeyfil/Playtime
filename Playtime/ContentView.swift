@@ -51,10 +51,12 @@ struct ContentView: View {
                 showingBundlePrompt = true
             } label: {
                 Image(systemName: "plus")
+                    .padding(.horizontal)
+                    .padding(.vertical)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
+                LazyHGrid(rows: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                     ForEach(shortcuts) { shortcut in
                         Button {
                             open(shortcut)
@@ -64,7 +66,7 @@ struct ContentView: View {
                                 .frame(height: 100)
                                 .overlay {
                                     VStack(spacing: 6) {
-                                        Image(systemName: shortcut.method == .url ? "link" : "app.grid")
+                                        Image(systemImage: shortcut.method == .url ? "link" : "app.grid")
                                         Text(shortcut.displayName)
                                             .font(.system(.caption, design: .monospaced))
                                             .lineLimit(2)
