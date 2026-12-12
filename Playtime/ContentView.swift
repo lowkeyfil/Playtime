@@ -46,50 +46,8 @@ struct ContentView: View {
     
     var body: some View {
         VStack(spacing: 60) {
-            Button {
-                resetForm()
-                showingBundlePrompt = true
-            } label: {
-                Image(systemName: "plus")
-                    .padding(.horizontal)
-                    .padding(.vertical)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            ScrollView {
-                LazyHGrid(rows: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
-                    ForEach(shortcuts) { shortcut in
-                        Button {
-                            open(shortcut)
-                        } label: {
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(.tint)
-                                .frame(height: 100)
-                                .overlay {
-                                    VStack(spacing: 6) {
-                                        Image(systemImage: shortcut.method == .url ? "link" : "app.grid")
-                                        Text(shortcut.displayName)
-                                            .font(.system(.caption, design: .monospaced))
-                                            .lineLimit(2)
-                                            .multilineTextAlignment(.center)
-                                    }
-                                    .foregroundStyle(.white)
-                                    .padding(8)
-                                }
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button("Rename", systemImage: "pencil") {
-                                renameText = shortcut.name ?? ""
-                                renamingShortcut = shortcut
-                            }
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                shortcuts.removeAll { $0.id == shortcut.id }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal)
-            }
+            addButton
+            shortcutsGrid
         }
         // the shit for adding an app
         // fuck i meant sheet
@@ -138,21 +96,95 @@ struct ContentView: View {
                 }
             }
         }
-        .alert("Rename Shortcut", isPresented: Binding(
-            get: { renamingShortcut != nil },
-            set: { if !$0 { renamingShortcut = nil } }
-        )) {
+        .alert("Rename Shortcut", isPresented: renameAlertPresented) {
             TextField("Shortcut name", text: $renameText)
             Button("Cancel", role: .cancel) {}
             Button("Save") {
-                guard let target = renamingShortcut else { return }
-                let name = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
-                var updated = shortcuts
-                if let index = updated.firstIndex(where: { $0.id == target.id }) {
-                    updated[index].name = name
-                    shortcuts = updated
+                saveRename()
+            }
+        }
+    }
+
+    private var addButton: some View {
+        Button {
+            resetForm()
+            showingBundlePrompt = true
+        } label: {
+            Image(systemName: "plus")
+                .padding(.horizontal)
+                .padding(.vertical)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var shortcutsGrid: some View {
+        ScrollView {
+            LazyHGrid(rows: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
+                ForEach(shortcuts) { shortcut in
+                    shortcutButton(for: shortcut)
                 }
             }
+            .padding(.horizontal)
+        }
+    }
+
+    private func shortcutButton(for shortcut: Shortcut) -> some View {
+        Button {
+            open(shortcut)
+        } label: {
+            shortcutCard(for: shortcut)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") {
+                beginRename(shortcut)
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                delete(shortcut)
+            }
+        }
+    }
+
+    private func shortcutCard(for shortcut: Shortcut) -> some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(.tint)
+            .frame(height: 100)
+            .overlay {
+                VStack(spacing: 6) {
+                    Image(systemName: shortcut.method == .url ? "link" : "app.grid")
+                    Text(shortcut.displayName)
+                        .font(.system(.caption, design: .monospaced))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                }
+                .foregroundStyle(.white)
+                .padding(8)
+            }
+    }
+
+    private var renameAlertPresented: Binding<Bool> {
+        Binding(
+            get: { renamingShortcut != nil },
+            set: { if !$0 { renamingShortcut = nil } }
+        )
+    }
+
+    private func beginRename(_ shortcut: Shortcut) {
+        renameText = shortcut.name ?? ""
+        renamingShortcut = shortcut
+    }
+
+    private func delete(_ shortcut: Shortcut) {
+        shortcuts.removeAll { $0.id == shortcut.id }
+    }
+
+    private func saveRename() {
+        guard let target = renamingShortcut else { return }
+        let name = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        var updated = shortcuts
+        if let index = updated.firstIndex(where: { $0.id == target.id }) {
+            updated[index].name = name
+            shortcuts = updated
         }
     }
 
