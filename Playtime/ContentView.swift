@@ -53,15 +53,20 @@ struct ContentView: View {
                 showingBundlePrompt = true
             } label: {
                 Image(systemName: "plus")
-                    .padding(.horizontal)
-                    .padding(.vertical, 2)
+                    .padding(.horizontal, 3)
+                    .padding(.vertical)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             ScrollView {
                 if numberOfShortcuts == "0" {
-                    Image("apple.intelligence")
                     Text("No games added yet")
-                        .font(.headline)
+                        .font(.title)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 3)
+                    Text("Click on the plus button to add games")
+                        .font(.subheadline)
+                        .foregroundStyle(.gray)
+                        
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                     ForEach(shortcuts) { shortcut in
@@ -77,7 +82,7 @@ struct ContentView: View {
                                             Image(systemName: "link")
                                             }
                                         else {
-                                            Image(systemName: "appclip")
+                                            Image(systemName: "applink")
                                         }
                                         Text(shortcut.displayName)
                                             .multilineTextAlignment(.center)
