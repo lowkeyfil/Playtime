@@ -28,11 +28,11 @@ struct ContentView: View {
     @AppStorage("urlOpen") private var URLOpen: String = ""
     @AppStorage("inputMethod") private var selectedInput: InputMethod = .url
     @AppStorage("shortcuts") private var shortcutsData: Data = Data()
+    @AppStorage("nOfSh") private var numberOfShortcuts: String = "0"
     @State private var showingBundlePrompt = false
     @State private var shortcutName = ""
     @State private var renamingShortcut: Shortcut?
     @State private var renameText = ""
-    @State private var numberOfShortcuts = "0"
     @Environment(\.openURL) private var openURL
 
 
@@ -61,6 +61,7 @@ struct ContentView: View {
                 if numberOfShortcuts == "0" {
                     Image("apple.intelligence")
                     Text("No games added yet")
+                        .font(.headline)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                     ForEach(shortcuts) { shortcut in
@@ -86,17 +87,17 @@ struct ContentView: View {
                                     .foregroundStyle(.white)
                                     .padding(8)
                                 }
+                                .contextMenu {
+                                    Button("Rename", systemImage: "pencil") {
+                                        renameText = shortcut.name ?? ""
+                                        renamingShortcut = shortcut
+                                    }
+                                    Button("Delete", systemImage: "trash", role: .destructive) {
+                                        shortcuts.removeAll { $0.id == shortcut.id }
+                                    }
+                                }
                         }
                         .buttonStyle(.plain)
-                        .contextMenu {
-                            Button("Rename", systemImage: "pencil") {
-                                renameText = shortcut.name ?? ""
-                                renamingShortcut = shortcut
-                            }
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                shortcuts.removeAll { $0.id == shortcut.id }
-                            }
-                        }
                     }
                 }
                 .padding(.horizontal)
