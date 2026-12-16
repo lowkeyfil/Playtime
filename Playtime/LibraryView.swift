@@ -50,16 +50,11 @@ struct LibraryView: View {
     
     var body: some View {
         VStack(spacing: 60) {
-            Button {
-                resetForm()
-                showingBundlePrompt = true
-            } label: {
-                Image(systemName: "plus")
-                    .padding(.horizontal, 3)
-                    .padding(.vertical)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
             ScrollView {
+                Text("Library")
+                    .font(.headline)
+                    .foregroundStyle(.blue)
+                    .padding(2)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                     ForEach(shortcuts) { shortcut in
                         Button {
@@ -74,7 +69,7 @@ struct LibraryView: View {
                                             Image(systemName: "link")
                                             }
                                         else {
-                                            Image(systemName: "applink")
+                                            Image(systemName: "app")
                                         }
                                         Text(shortcut.displayName)
                                             .multilineTextAlignment(.center)

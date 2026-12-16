@@ -33,6 +33,7 @@ struct ContentView: View {
     @State private var shortcutName = ""
     @State private var renamingShortcut: Shortcut?
     @State private var renameText = ""
+    @State private var showingLibSheet = false
     @Environment(\.openURL) private var openURL
 
 
@@ -73,46 +74,16 @@ struct ContentView: View {
             Spacer()
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
-                ForEach(Array(shortcuts.suffix(5).reversed())) { shortcut in
-                    Button {
-                        open(shortcut)
-                    } label: {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(.tint)
-                            .frame(height: 100)
-                            .overlay {
-                                VStack(spacing: 6) {
-                                    if shortcut.method == .url{
-                                        Image(systemName: "link")
-                                        }
-                                    else {
-                                        Image(systemName: "applink")
-                                    }
-                                    Text(shortcut.displayName)
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(2)
-                                        .font(.system(.caption, design: .monospaced))
-                                }
-                                .foregroundStyle(.white)
-                                .padding(8)
-                            }
-                            .contextMenu {
-                                Button("Rename", systemImage: "pencil") {
-                                    renameText = shortcut.name ?? ""
-                                    renamingShortcut = shortcut
-                                }
-                                Button("Delete", systemImage: "trash", role: .destructive) {
-                                    shortcuts.removeAll { $0.id == shortcut.id }
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
+                ForEach(Array(shortcuts.suffix(3).reversed())) { shortcut in
+                    shortcutCard(for: shortcut)
                 }
+                libraryCard
             }
             .padding(.horizontal)
+            .sheet(isPresented: $showingLibSheet) {
+                LibraryView()
+            }
         }
-        // the shit for adding an app
-        // fuck i meant sheet
         .sheet(isPresented: $showingBundlePrompt, onDismiss: resetForm) {
             NavigationStack {
                 Form {
@@ -121,20 +92,18 @@ struct ContentView: View {
                         Text("URL").tag(InputMethod.url)
                     }
                     .pickerStyle(.segmented)
-                    
+
                     if selectedInput == .url {
                         Section("URL") {
                             TextField("game://", text: $URLOpen)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-
                         }
                     } else if selectedInput == .bundleID {
                         Section("Bundle ID") {
                             TextField("com.example.app", text: $bundleID)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-
                         }
                     }
                     Section("Name") {
@@ -175,6 +144,58 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func shortcutCard(for shortcut: Shortcut) -> some View {
+        Button {
+            open(shortcut)
+        } label: {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.tint)
+                .frame(height: 100)
+                .overlay {
+                    VStack(spacing: 6) {
+                        Image(systemName: shortcut.method == .url ? "link" : "app")
+                        Text(shortcut.displayName)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .font(.system(.caption, design: .monospaced))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(8)
+                }
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") {
+                renameText = shortcut.name ?? ""
+                renamingShortcut = shortcut
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                shortcuts.removeAll { $0.id == shortcut.id }
+            }
+        }
+    }
+
+    private var libraryCard: some View {
+        Button {
+            showingLibSheet = true
+        } label: {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.tint)
+                .frame(height: 100)
+                .overlay {
+                    VStack(spacing: 6) {
+                        Image(systemName: "books.vertical")
+                        Text("Library")
+                            .font(.system(.caption, design: .monospaced))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(8)
+                }
+        }
+        .buttonStyle(.plain)
     }
 
     private func resetForm() {
