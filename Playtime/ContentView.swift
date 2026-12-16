@@ -47,7 +47,7 @@ struct ContentView: View {
     }
     
     var body: some View {
-        VStack(spacing: 60) {
+        VStack(spacing: 24) {
             Button {
                 resetForm()
                 showingBundlePrompt = true
@@ -57,56 +57,59 @@ struct ContentView: View {
                     .padding(.vertical)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ScrollView {
-                if numberOfShortcuts == "0" {
-                    Text("No games added yet")
-                        .font(.title)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 3)
-                    Text("Click on the plus button to add games")
-                        .font(.subheadline)
-                        .foregroundStyle(.gray)
-                        
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
-                    ForEach(shortcuts) { shortcut in
-                        Button {
-                            open(shortcut)
-                        } label: {
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(.tint)
-                                .frame(height: 100)
-                                .overlay {
-                                    VStack(spacing: 6) {
-                                        if shortcut.method == .url{
-                                            Image(systemName: "link")
-                                            }
-                                        else {
-                                            Image(systemName: "applink")
-                                        }
-                                        Text(shortcut.displayName)
-                                            .multilineTextAlignment(.center)
-                                            .lineLimit(2)
-                                            .font(.system(.caption, design: .monospaced))
-                                    }
-                                    .foregroundStyle(.white)
-                                    .padding(8)
-                                }
-                                .contextMenu {
-                                    Button("Rename", systemImage: "pencil") {
-                                        renameText = shortcut.name ?? ""
-                                        renamingShortcut = shortcut
-                                    }
-                                    Button("Delete", systemImage: "trash", role: .destructive) {
-                                        shortcuts.removeAll { $0.id == shortcut.id }
-                                    }
-                                }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal)
+
+            Spacer()
+
+            if numberOfShortcuts == "0" {
+                Text("No games added yet")
+                    .font(.title)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 3)
+                Text("Click on the plus button to add games")
+                    .font(.subheadline)
+                    .foregroundStyle(.gray)
             }
+
+            Spacer()
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
+                ForEach(Array(shortcuts.suffix(5).reversed())) { shortcut in
+                    Button {
+                        open(shortcut)
+                    } label: {
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(.tint)
+                            .frame(height: 100)
+                            .overlay {
+                                VStack(spacing: 6) {
+                                    if shortcut.method == .url{
+                                        Image(systemName: "link")
+                                        }
+                                    else {
+                                        Image(systemName: "applink")
+                                    }
+                                    Text(shortcut.displayName)
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .font(.system(.caption, design: .monospaced))
+                                }
+                                .foregroundStyle(.white)
+                                .padding(8)
+                            }
+                            .contextMenu {
+                                Button("Rename", systemImage: "pencil") {
+                                    renameText = shortcut.name ?? ""
+                                    renamingShortcut = shortcut
+                                }
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    shortcuts.removeAll { $0.id == shortcut.id }
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal)
         }
         // the shit for adding an app
         // fuck i meant sheet
@@ -114,8 +117,8 @@ struct ContentView: View {
             NavigationStack {
                 Form {
                     Picker("Input Method", selection: $selectedInput) {
-                        Text("URL").tag(InputMethod.url)
                         Text("Bundle ID").tag(InputMethod.bundleID)
+                        Text("URL").tag(InputMethod.url)
                     }
                     .pickerStyle(.segmented)
                     
